@@ -2,106 +2,113 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>BattleForge — Sandbox Prototype</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>BattleForge — V0.2</title>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
   <header class="topbar">
-    <div class="brand"><span class="brand-mark">⚔</span><div><strong>BattleForge</strong><small>Sandbox prototype · V0.1</small></div></div>
+    <div class="brand"><div class="brand-icon">⚔</div><div><b>BattleForge</b><small>Sandbox editor <span>V0.2</span></small></div></div>
+    <div class="project-name"><span class="dot"></span> Untitled battlefield <span class="saved">All changes local</span></div>
     <div class="top-actions">
-      <span id="status" class="status">EDITING</span>
-      <button id="startBtn" class="primary">▶ Start battle</button>
-      <button id="pauseBtn" disabled>Ⅱ Pause</button>
-      <button id="resetBtn">↺ Reset</button>
+      <button id="undoBtn" class="icon-button" title="Undo (Ctrl+Z)">↶</button>
+      <button id="redoBtn" class="icon-button" title="Redo (Ctrl+Y)">↷</button>
+      <i></i>
+      <button id="clearBtn" class="quiet-button">Clear map</button>
+      <button id="startBtn" class="run-button"><span>▶</span> Start simulation</button>
     </div>
   </header>
 
-  <main class="app">
-    <aside class="sidebar left-panel">
-      <section class="panel-section">
-        <div class="section-heading"><h2>Placement</h2><span class="hint">Choose a tool</span></div>
-        <div class="tool-grid">
-          <button class="tool active" data-tool="select"><span>↖</span>Select</button>
-          <button class="tool" data-tool="unit"><span>♟</span>Battler</button>
-          <button class="tool" data-tool="terrain"><span>▧</span>Terrain</button>
-          <button class="tool" data-tool="erase"><span>⌫</span>Eraser</button>
-        </div>
-      </section>
-
-      <section class="panel-section" id="battlerSection">
-        <div class="section-heading"><h2>Battlers</h2><span class="hint">Prebuilt units</span></div>
-        <div class="unit-list">
-          <button class="unit-card selected" data-unit="soldier"><span class="unit-icon soldier">●</span><span><b>Soldier</b><small>Balanced fighter</small></span></button>
-          <button class="unit-card" data-unit="archer"><span class="unit-icon archer">➶</span><span><b>Archer</b><small>Ranged attacker</small></span></button>
-          <button class="unit-card" data-unit="wolf"><span class="unit-icon wolf">◆</span><span><b>Wolf</b><small>Fast melee fighter</small></span></button>
-          <button class="unit-card" data-unit="bear"><span class="unit-icon bear">●</span><span><b>Bear</b><small>Slow, heavy hitter</small></span></button>
-        </div>
-        <div class="field-label">Team</div>
-        <div class="team-switch">
-          <button class="team-choice red active" data-team="red">● Red</button>
-          <button class="team-choice blue" data-team="blue">● Blue</button>
-        </div>
-        <p class="help-text">Select a battler, choose a team, then click or drag on the battlefield to place units.</p>
-      </section>
-
-      <section class="panel-section">
-        <div class="section-heading"><h2>Battle rules</h2></div>
-        <label class="field-label" for="modeSelect">Combat mode</label>
-        <select id="modeSelect"><option value="teams">Team battle</option><option value="ffa">Free for all</option></select>
-        <label class="check-row"><input type="checkbox" id="showGrid" checked> Show grid</label>
-      </section>
+  <main class="editor">
+    <aside class="tool-rail">
+      <button class="rail-tool active" data-tool="select" title="Select (V)"><span>↖</span><small>Select</small></button>
+      <button class="rail-tool" data-tool="unit" title="Unit brush (U)"><span>♟</span><small>Units</small></button>
+      <button class="rail-tool" data-tool="terrain" title="Terrain brush (T)"><span>▦</span><small>Terrain</small></button>
+      <button class="rail-tool" data-tool="object" title="Objects (O)"><span>♧</span><small>Objects</small></button>
+      <button class="rail-tool" data-tool="erase" title="Eraser (E)"><span>⌫</span><small>Eraser</small></button>
+      <div class="rail-spacer"></div>
+      <button class="rail-tool" id="helpBtn" title="Keyboard shortcuts"><span>?</span><small>Help</small></button>
     </aside>
 
-    <section class="workspace">
-      <div class="canvas-toolbar">
-        <div><strong>Battlefield</strong><span id="unitCount">0 battlers</span></div>
-        <div class="canvas-tools"><button id="zoomOut" title="Zoom out">−</button><button id="zoomLabel" class="zoom-label">100%</button><button id="zoomIn" title="Zoom in">+</button><button id="centerBtn">Center view</button></div>
+    <aside class="library-panel">
+      <div class="panel-head"><div><div class="eyebrow">WORKSPACE</div><h2 id="libraryTitle">Unit library</h2></div><button class="dots">···</button></div>
+      <div id="unitLibrary" class="library-content">
+        <div class="search-wrap"><span>⌕</span><input id="unitSearch" placeholder="Search units..." autocomplete="off"></div>
+        <div class="category-tabs"><button class="cat-tab active" data-category="all">All</button><button class="cat-tab" data-category="human">Humans</button><button class="cat-tab" data-category="animal">Animals</button><button class="cat-tab" data-category="creature">Creatures</button></div>
+        <div class="library-label">BASIC UNITS <span>6</span></div>
+        <div id="unitCards" class="unit-cards"></div>
+        <div class="library-note"><span>✦</span> Select a unit, then paint it onto the battlefield. Hold and drag to place several.</div>
       </div>
-      <div class="canvas-wrap" id="canvasWrap">
-        <canvas id="battlefield" width="1400" height="900" aria-label="Battlefield editor"></canvas>
-        <div class="canvas-tip" id="canvasTip">Choose a battler and click to place it</div>
+      <div id="terrainLibrary" class="library-content hidden">
+        <p class="subcopy">Choose a surface, then paint directly onto the map.</p>
+        <div id="terrainCards" class="terrain-cards"></div>
+        <label class="range-label">Brush size <output id="terrainSizeValue">2</output></label>
+        <input id="terrainSize" type="range" min="1" max="8" value="2">
       </div>
-      <div class="bottom-bar"><span><kbd>Left click</kbd> place / select</span><span><kbd>Drag</kbd> paint or move</span><span><kbd>Wheel</kbd> zoom</span><span id="battleMessage">Build your battlefield.</span></div>
+      <div id="objectLibrary" class="library-content hidden">
+        <p class="subcopy">Add obstacles and landmarks to shape the battlefield.</p>
+        <div class="object-cards">
+          <button class="object-card" data-object="tree"><span>🌳</span><b>Tree</b></button>
+          <button class="object-card" data-object="rock"><span>🪨</span><b>Rock</b></button>
+          <button class="object-card" data-object="bush"><span>🌿</span><b>Bush</b></button>
+          <button class="object-card" data-object="wall"><span>🧱</span><b>Wall</b></button>
+        </div>
+      </div>
+    </aside>
+
+    <section class="stage">
+      <div class="stage-toolbar">
+        <div class="stage-title"><b>Battlefield</b><span id="mapDimensions">1600 × 1000</span></div>
+        <div class="stage-actions">
+          <div class="segmented" id="modeSwitch"><button class="active" data-mode="teams">Teams</button><button data-mode="ffa">Free for all</button></div>
+          <span class="toolbar-divider"></span>
+          <button id="gridBtn" class="small-tool active" title="Toggle grid">▦</button>
+          <button id="minusZoom" class="small-tool">−</button><span id="zoomText">100%</span><button id="plusZoom" class="small-tool">+</button>
+          <button id="fitBtn" class="small-tool fit-button">Fit</button>
+        </div>
+      </div>
+      <div class="canvas-area" id="canvasArea">
+        <canvas id="worldCanvas"></canvas>
+        <div class="canvas-empty" id="emptyHint"><div class="empty-symbol">⚔</div><b>Your battlefield starts here</b><span>Choose a unit from the library and paint your first army.</span><button id="emptyAddBtn">Browse units</button></div>
+        <div class="canvas-coords" id="coords">X: 0&nbsp;&nbsp; Y: 0</div>
+        <div class="canvas-legend"><span><i class="legend-red"></i> RED</span><span><i class="legend-blue"></i> BLUE</span></div>
+      </div>
+      <div class="stage-footer">
+        <div class="footer-hint"><kbd>V</kbd> Select <kbd>U</kbd> Units <kbd>T</kbd> Terrain <kbd>Space</kbd> Pan</div>
+        <div id="footerMessage">Ready to build your battlefield</div>
+        <div id="unitTotal">0 units placed</div>
+      </div>
+      <div class="simulation-bar">
+        <div class="sim-left"><span class="sim-indicator" id="simIndicator"></span><b id="simState">EDITOR MODE</b><span id="simInfo">Place units to set up a battle</span></div>
+        <div class="sim-controls"><button id="pauseBtn" disabled>Ⅱ</button><button id="stopBtn" disabled>■</button><span class="toolbar-divider"></span><label>Speed</label><select id="simSpeed"><option value="1">1×</option><option value="2">2×</option><option value="3">3×</option></select></div>
+      </div>
     </section>
 
-    <aside class="sidebar right-panel">
-      <section class="panel-section">
-        <div class="section-heading"><h2>Terrain</h2><span class="hint">Paint the map</span></div>
-        <div class="terrain-grid">
-          <button class="terrain-choice active" data-terrain="grass"><i class="swatch grass"></i>Grass</button>
-          <button class="terrain-choice" data-terrain="sand"><i class="swatch sand"></i>Sand</button>
-          <button class="terrain-choice" data-terrain="water"><i class="swatch water"></i>Water</button>
-          <button class="terrain-choice" data-terrain="stone"><i class="swatch stone"></i>Stone</button>
+    <aside class="inspector-panel">
+      <div class="panel-head"><div><div class="eyebrow">PROPERTIES</div><h2>Inspector</h2></div><span class="inspector-icon">☷</span></div>
+      <div id="nothingSelected" class="nothing-selected"><div class="select-illustration">⌖</div><b>Nothing selected</b><p>Select a unit or object on the battlefield to view and edit its properties.</p></div>
+      <div id="unitProperties" class="properties hidden">
+        <div class="selected-preview"><div id="previewGlyph" class="preview-glyph">♟</div><div><b id="propName">Soldier</b><small id="propType">Human · Melee</small></div><button id="deleteSelected" title="Delete">⌫</button></div>
+        <div class="property-section"><div class="property-heading">IDENTITY</div>
+          <label class="prop-label">Team</label><div class="team-pills"><button data-team="red" class="team-pill red active">● Red</button><button data-team="blue" class="team-pill blue">● Blue</button><button data-team="green" class="team-pill green">● Green</button></div>
+          <label class="prop-label">Unit name</label><input id="nameProp" class="text-input" maxlength="24">
         </div>
-        <p class="help-text">Choose the Terrain tool, then drag across the map to paint.</p>
-      </section>
-
-      <section class="panel-section">
-        <div class="section-heading"><h2>Selected battler</h2></div>
-        <div id="emptySelection" class="empty-state">Select a battler on the map to inspect it.</div>
-        <div id="unitInspector" class="inspector hidden">
-          <div class="selected-unit-title"><span id="selectedIcon" class="unit-icon soldier">●</span><div><b id="selectedName">Soldier</b><small id="selectedTeam">Red team</small></div></div>
-          <label class="field-label" for="healthInput">Max health <output id="healthValue">100</output></label>
-          <input id="healthInput" type="range" min="25" max="300" value="100">
-          <label class="field-label" for="damageInput">Damage <output id="damageValue">12</output></label>
-          <input id="damageInput" type="range" min="2" max="60" value="12">
-          <label class="field-label" for="speedInput">Movement speed <output id="speedValue">1.0</output></label>
-          <input id="speedInput" type="range" min="3" max="25" value="10">
-          <button id="deleteUnit" class="danger wide">Delete battler</button>
+        <div class="property-section"><div class="property-heading">COMBAT STATS</div>
+          <label class="range-label">Health <output id="hpOut">100</output></label><input id="hpProp" type="range" min="20" max="500" step="5">
+          <label class="range-label">Damage <output id="damageOut">12</output></label><input id="damageProp" type="range" min="1" max="100">
+          <label class="range-label">Movement speed <output id="speedOut">1.0</output></label><input id="speedProp" type="range" min="20" max="180" step="5">
+          <label class="range-label">Attack range <output id="rangeOut">30</output></label><input id="rangeProp" type="range" min="15" max="220" step="5">
         </div>
-      </section>
-
-      <section class="panel-section">
-        <div class="section-heading"><h2>Simulation</h2></div>
-        <label class="field-label" for="speedSelect">Simulation speed</label>
-        <select id="speedSelect"><option value="1">1× Normal</option><option value="2">2× Fast</option><option value="4">4× Very fast</option></select>
-        <div class="stat-row"><span>Red team</span><b id="redCount">0</b></div>
-        <div class="stat-row"><span>Blue team</span><b id="blueCount">0</b></div>
-        <div class="stat-row"><span>Active battlers</span><b id="activeCount">0</b></div>
-      </section>
+        <div class="property-section"><div class="property-heading">BEHAVIOUR</div>
+          <label class="prop-label">AI behaviour</label><select id="behaviourProp" class="text-input"><option value="aggressive">Aggressive</option><option value="defensive">Defensive</option><option value="passive">Passive</option></select>
+        </div>
+        <button id="duplicateBtn" class="outline-wide">＋ Duplicate unit</button>
+      </div>
+      <div class="inspector-bottom"><div class="mini-stat"><span>UNITS</span><b id="statUnits">0</b></div><div class="mini-stat"><span>OBJECTS</span><b id="statObjects">0</b></div><div class="mini-stat"><span>TEAMS</span><b id="statTeams">0</b></div></div>
     </aside>
   </main>
+  <div id="toast" class="toast"></div>
+  <div id="helpModal" class="modal hidden"><div class="modal-card"><button id="closeHelp" class="modal-close">×</button><div class="eyebrow">QUICK GUIDE</div><h2>BattleForge controls</h2><div class="shortcut-grid"><span>Select tool</span><kbd>V</kbd><span>Unit brush</span><kbd>U</kbd><span>Terrain brush</span><kbd>T</kbd><span>Object brush</span><kbd>O</kbd><span>Eraser</span><kbd>E</kbd><span>Pan canvas</span><kbd>Space + drag</kbd><span>Zoom</span><kbd>Mouse wheel</kbd><span>Delete selection</span><kbd>Delete</kbd><span>Undo / Redo</span><kbd>Ctrl + Z / Y</kbd></div><p>Tip: In Select mode, drag a unit to reposition it. In brush modes, click and drag to paint.</p></div></div>
   <script src="script.js"></script>
 </body>
 </html>
