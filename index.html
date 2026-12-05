@@ -1,71 +1,46 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>BattleForge — V0.3</title>
-  <link rel="stylesheet" href="style.css">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BattleForge — V0.4</title>
+<link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <main id="app">
-    <header class="topbar">
-      <a class="wordmark" href="#" aria-label="BattleForge home">BATTLE<span>FORGE</span></a>
-      <div class="top-center">
-        <div class="title-mark">BATTLEFORGE <span>✦</span></div>
-        <div class="subtitle">MAKE YOUR OWN BATTLES</div>
-      </div>
-      <div class="top-tools">
-        <button class="round-tool" id="eraseTool" title="Eraser (E)" aria-label="Eraser">⌫</button>
-        <button class="round-tool" id="brushTool" title="Brush size" aria-label="Brush size">✎</button>
-        <button class="round-tool" id="pauseTool" title="Pause simulation" aria-label="Pause">Ⅱ</button>
-        <button class="round-tool" id="soundTool" title="Toggle sound" aria-label="Sound">◖))</button>
-      </div>
-    </header>
-
-    <section class="battlefield-wrap" id="battlefieldWrap">
-      <canvas id="battlefield"></canvas>
-      <div class="hint" id="hint">Choose a battler below, then click or drag to place it</div>
-      <div class="count-card" id="countCard">
-        <div class="count-line"><span class="mini-sprite snake">♧</span><b id="redCount">0</b><span>Red team</span></div>
-        <div class="count-line"><span class="mini-sprite blue">♟</span><b id="blueCount">0</b><span>Blue team</span></div>
-      </div>
-      <div class="battle-toggle">
-        <span id="battleToggleLabel">Team battle</span>
-        <button id="teamToggle" class="toggle-switch on" aria-label="Toggle team battle"><span></span></button>
-      </div>
-      <div class="terrain-mode" id="terrainMode">
-        <span>Terrain brush</span>
-        <select id="terrainSelect" aria-label="Terrain type">
-          <option value="grass">Grass</option><option value="sand">Sand</option><option value="water">Water</option><option value="stone">Stone</option><option value="snow">Snow</option>
-        </select>
-      </div>
-      <div class="brush-popover hidden" id="brushPopover">
-        <label>Brush size <output id="brushSizeValue">1</output></label>
-        <input id="brushSize" type="range" min="1" max="12" value="1">
-      </div>
-    </section>
-
-    <nav class="unit-picker" aria-label="Battler library">
-      <div class="category-tabs">
-        <button class="category active" data-category="army">Army</button>
-        <button class="category" data-category="animals">Animals</button>
-        <button class="category" data-category="mythical">Mythical</button>
-        <button class="category" data-category="terrain">Terrain</button>
-      </div>
-      <div class="unit-tray" id="unitTray"></div>
-    </nav>
-
-    <div class="bottom-left-tools">
-      <button class="small-round" id="undoBtn" title="Undo">↶</button>
-      <button class="small-round" id="redoBtn" title="Redo">↷</button>
-      <button class="small-round" id="clearBtn" title="Clear battlefield">✕</button>
+<main id="app">
+  <header class="topbar">
+    <div class="brand">BATTLEFORGE <span>V0.4</span></div>
+    <div class="top-tools">
+      <button id="eraserBtn" class="round-btn" title="Eraser">⌫</button>
+      <button id="clearBtn" class="round-btn" title="Clear all">✕</button>
+      <button id="pauseBtn" class="round-btn" title="Pause simulation">Ⅱ</button>
+      <button id="soundBtn" class="round-btn" title="Toggle sound">◖))</button>
     </div>
-    <div class="bottom-right-tools">
-      <button class="start-button" id="startBtn">▶ <span>Start battle</span></button>
-      <button class="small-round" id="resetBtn" title="Reset battle">↻</button>
+  </header>
+
+  <section class="world">
+    <canvas id="battlefield"></canvas>
+    <div id="cursorReadout" class="cursor-readout"></div>
+    <div class="unit-count" id="unitCount"></div>
+    <div class="team-toggle">
+      <span id="teamLabel">Team battle</span>
+      <button id="teamToggle" class="switch" aria-label="Toggle team battle"><i></i></button>
     </div>
-    <div class="toast" id="toast"></div>
-  </main>
-  <script src="script.js"></script>
+    <div class="terrain-help" id="terrainHelp">Scroll to change brush size</div>
+  </section>
+
+  <nav class="picker">
+    <div class="tabs">
+      <button class="tab active" data-category="army">Army</button>
+      <button class="tab" data-category="animals">Animals</button>
+      <button class="tab" data-category="mythical">Mythical</button>
+      <button class="tab" data-category="terrain">Terrain</button>
+    </div>
+    <div class="tray" id="tray"></div>
+  </nav>
+
+  <div class="status" id="status">Choose a battler and draw on the battlefield</div>
+</main>
+<script src="script.js"></script>
 </body>
 </html>
